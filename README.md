@@ -34,7 +34,7 @@ $REPO/                        ← 진실. git이 여기만 추적
 └── src/                      ← 홈으로 링크될 원본
     ├── AGENTS.md             ← 전역 개인 지침
     ├── agents/
-    ├── hooks/burrow/         ← 스킬을 작업 흐름에 끼우는 Claude Code 훅. 파일 지도는 그 README
+    ├── hooks/burrow/         ← 스킬을 작업 흐름에 끼우는 Claude Code 훅. 파일 목록은 그 README
     ├── skills/               ← 이 레포가 만든 스킬만 있다
     ├── dev-core/             ← 기술에 묶이지 않는 개발 방법론 스킬. skills/ 와 같은 목적지로 링크
     └── dev-stack/            ← 방법론을 특정 언어·라이브러리로 구현하는 스킬. 같은 목적지로 링크

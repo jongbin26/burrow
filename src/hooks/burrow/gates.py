@@ -1,4 +1,4 @@
-"""커밋·PR·멈춤 시점에 필요한 스킬이 돌았는지 판정하고, 막을 때 실행할 호출을 알려 준다."""
+"""커밋·PR 시점에 필요한 스킬이 돌았는지 판정하고, 막을 때 실행할 호출을 알려 준다."""
 from __future__ import annotations
 
 from commands import COMMIT, PR_BODY, PR_CREATE
@@ -47,19 +47,3 @@ def check_command(session: Session, actions: set[str]) -> str | None:
             if missing:
                 return _message(_TITLES[action], missing)
     return None
-
-
-def check_stop(session: Session, stop_hook_active: bool, *, mid_task: bool = False) -> str | None:
-    """소스를 고친 뒤 readability-pass 없이 멈추려 하면 한 번 막는다. 새 편집이 생겨야 다시 막는다.
-
-    - mid_task: 하위 에이전트가 아직 돌거나 사용자에게 묻고 멈추는 턴. 보고가 아니라 막지 않음
-    """
-    last_edit = session.last("edit")
-    if stop_hook_active or mid_task or last_edit < 0:
-        return None
-    if session.last("skill", "readability-pass") > last_edit or session.last("block", "stop") > last_edit:
-        return None
-    session.add("block", "stop")
-    return _message("소스를 고친 뒤 끝났다고 보고하기 전 점검이 빠졌다", ["readability-pass"]) + (
-        "\n작업 중간에 사용자에게 묻는 것이라면 이 점검 없이 그대로 멈춰도 된다."
-    )

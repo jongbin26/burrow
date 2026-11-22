@@ -10,7 +10,6 @@ from state import Session
 LINE_LIMIT = 200
 
 _WHY = {
-    "file-map": "새 파일의 자리를 디렉토리 README 파일 지도에서 먼저 가리킨다",
     "module-boundaries": "이 코드를 어느 모듈·레이어에 둘지, 의존 방향을 판정한다",
     "abstraction": "새 레이어가 지금 필요한지, 이름이 하는 일을 말하는지 판정한다",
     "type-modeling": "공개 계약의 상태·결과·실패 모양을 판정한다",
@@ -37,7 +36,7 @@ def _candidates_before(path: str, written: str, scratchpad: str) -> list[str]:
     if is_test(path):
         skills.append("write-test-code")
     elif not os.path.exists(path):
-        skills += ["file-map", "module-boundaries", "abstraction"]
+        skills += ["module-boundaries", "abstraction"]
     if re.search(r"\.tsx?$", path):
         skills.append("typescript")
     if path.endswith(".tsx"):
@@ -66,6 +65,20 @@ def _render(session: Session, skills: list[str], path: str) -> str | None:
     lines = [f"[burrow] {os.path.basename(path)} 편집 전에 아래 스킬 본문을 Skill 도구로 열고 판정 질문에 답하라."]
     lines += [f"  - Skill(skill: \"{s}\") — {_WHY[s]}" for s in fresh]
     return "\n".join(lines)
+
+
+_READ_ONLY_AGENTS = {"burrow-reviewer", "Explore", "web-fetch", "claude-code-guide"}
+DELEGATE_NUDGE = "delegate"
+
+
+def before_delegate(session: Session, subagent_type: str) -> str | None:
+    """코드를 맡기는 위임에 완료 조건을 넣었는지 세션당 한 번 묻는다. 읽기 전용 에이전트는 건너뜀"""
+    if subagent_type in _READ_ONLY_AGENTS or session.has("nudge", DELEGATE_NUDGE):
+        return None
+    session.add("nudge", DELEGATE_NUDGE)
+    return ("[burrow] 위임 지시문에 '끝'의 조건이 있는지 보고 보낸다: 합의한 설계와 거부한 대안, "
+            "명세(디자인 노트·정책 문서)에서 뽑은 체크리스트, 확인 방법(실행할 테스트, UI면 브라우저 확인). "
+            "없으면 지시문에 더한다. design-fidelity 1")
 
 
 def before_edit(session: Session, path: str, written: str, scratchpad: str = "") -> str | None:

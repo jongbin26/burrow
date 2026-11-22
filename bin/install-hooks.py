@@ -20,12 +20,10 @@ MARK = ".claude/hooks/burrow/hook.py"
 
 # (이벤트, matcher). matcher 가 None 이면 matcher 없는 이벤트
 REGISTRATIONS = [
-    ("PreToolUse", "Bash|Write|Edit|MultiEdit|NotebookEdit"),
+    ("PreToolUse", "Bash|Agent|Write|Edit|MultiEdit|NotebookEdit"),
     ("PostToolUse", "Skill|Write|Edit|MultiEdit|NotebookEdit"),
-    ("SubagentStart", None),
     ("SubagentStop", None),
     ("UserPromptSubmit", None),
-    ("Stop", None),
 ]
 
 

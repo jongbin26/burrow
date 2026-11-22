@@ -63,8 +63,6 @@ class HookTest(unittest.TestCase):
         return self.run_hook({"hook_event_name": "PostToolUse", "tool_name": "Edit",
                               "tool_input": {"file_path": str(path), "new_string": "x"}})
 
-    def stop(self, active=False):
-        return self.run_hook({"hook_event_name": "Stop", "stop_hook_active": active})
 
     def denied(self, out):
         return out and out["hookSpecificOutput"]["permissionDecision"] == "deny"
@@ -98,61 +96,32 @@ class HookTest(unittest.TestCase):
         self.run_hook({"hook_event_name": "UserPromptSubmit", "prompt": "/readability-pass 해줘"})
         self.assertIsNone(self.bash("git commit -m x"))
 
-    def test_stop_blocks_once_per_edit_and_never_when_active(self):
-        self.assertIsNone(self.stop())
-        self.edit()
-        self.assertIsNone(self.stop(active=True))
-        self.assertEqual(self.stop()["decision"], "block")
-        self.assertIsNone(self.stop())
-        self.edit()
-        self.assertEqual(self.stop()["decision"], "block")
+    def delegate(self, subagent_type="general-purpose"):
+        return self.run_hook({"hook_event_name": "PreToolUse", "tool_name": "Agent",
+                              "tool_input": {"subagent_type": subagent_type, "prompt": "x"}})
 
-    def test_stop_skipped_while_subagent_runs(self):
-        self.edit()
-        self.run_hook({"hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "general-purpose"})
-        self.assertIsNone(self.stop())
-        self.run_hook({"hook_event_name": "SubagentStop", "agent_id": "a1", "agent_type": "general-purpose"})
-        self.assertEqual(self.stop()["decision"], "block")
+    def test_delegate_nudge_once_per_session_and_skips_read_only_agents(self):
+        self.assertIsNone(self.delegate("burrow-reviewer"))
+        out = self.delegate()
+        self.assertIn("design-fidelity", out["hookSpecificOutput"]["additionalContext"])
+        self.assertIsNone(self.delegate())
 
-    def test_subagent_stop_without_id_closes_same_type(self):
+    def test_stop_never_blocks(self):
         self.edit()
-        self.run_hook({"hook_event_name": "SubagentStart", "agent_id": "a1", "agent_type": "burrow-reviewer"})
-        self.run_hook({"hook_event_name": "SubagentStop", "agent_type": "burrow-reviewer"})
-        self.assertEqual(self.stop()["decision"], "block")
-
-    def transcript(self, *blocks):
-        path = Path(self.tmp.name) / "t.jsonl"
-        rows = [{"type": "user", "message": {"content": "x"}},
-                {"type": "assistant", "isSidechain": True, "message": {"content": [{"type": "text", "text": "a?"}]}},
-                {"type": "assistant", "message": {"content": list(blocks)}}]
-        path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows))
-        return str(path)
-
-    def test_stop_skipped_when_turn_ends_with_question(self):
-        self.edit()
-        asked = self.transcript({"type": "text", "text": "어느 쪽으로 할까요?"})
-        self.assertIsNone(self.run_hook({"hook_event_name": "Stop", "transcript_path": asked}))
-        tool = self.transcript({"type": "tool_use", "name": "AskUserQuestion", "input": {}})
-        self.assertIsNone(self.run_hook({"hook_event_name": "Stop", "transcript_path": tool}))
-        report = self.transcript({"type": "text", "text": "반영했습니다."})
-        self.assertEqual(self.run_hook({"hook_event_name": "Stop", "transcript_path": report})["decision"], "block")
-
-    def test_unreadable_transcript_still_blocks(self):
-        self.edit()
-        out = self.run_hook({"hook_event_name": "Stop", "transcript_path": "/nonexistent/t.jsonl"})
-        self.assertEqual(out["decision"], "block")
+        self.assertIsNone(self.run_hook({"hook_event_name": "Stop"}))
 
     def test_scratch_edits_do_not_count(self):
+        self.skill("readability-pass")
         self.run_hook({"hook_event_name": "PostToolUse", "tool_name": "Write",
                        "tool_input": {"file_path": "/private/tmp/x/scratchpad/a.py", "content": ""}})
-        self.assertIsNone(self.stop())
+        self.assertIsNone(self.bash("git commit -m x"))
 
     def test_new_file_nudge_once_and_skips_loaded_skills(self):
         self.skill("abstraction")
         pre = {"hook_event_name": "PreToolUse", "tool_name": "Write",
                "tool_input": {"file_path": str(self.src / "new.ts"), "content": "import { Effect } from 'effect'"}}
         text = self.run_hook(pre)["hookSpecificOutput"]["additionalContext"]
-        for s in ["file-map", "module-boundaries", "typescript", "effect"]:
+        for s in ["module-boundaries", "typescript", "effect"]:
             self.assertIn(f'"{s}"', text)
         self.assertNotIn('"abstraction"', text)
         pre["tool_input"]["file_path"] = str(self.src / "other.ts")

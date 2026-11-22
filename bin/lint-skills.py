@@ -2,7 +2,6 @@
 """스킬 정적 점검. 모델 호출 없이 frontmatter·상호 참조·dev-core 형식을 본다. 문제가 있으면 exit 1."""
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -10,32 +9,6 @@ REPO = Path(os.environ.get("CLAUDE_CONFIG_REPO") or Path(__file__).resolve().par
 SKILL_DIRS = [REPO / "src" / "skills", REPO / "src" / "dev-core", REPO / "src" / "dev-stack"]
 DEV_CORE = REPO / "src" / "dev-core"
 DEV_STACK = REPO / "src" / "dev-stack"
-MAPPED_DIRS = [REPO / "src" / "hooks" / "burrow"]
-
-# 파일 지도 도입 전에 있던 스킬. 여기 없는 새 디렉토리는 README 지도를 갖춰야 한다
-LEGACY_SKILLS_WITHOUT_FILE_MAP = {
-    "src/dev-core/abstraction",
-    "src/dev-core/change-scope",
-    "src/dev-core/cohesion",
-    "src/dev-core/dev-core-update",
-    "src/dev-core/dev-index",
-    "src/dev-core/module-boundaries",
-    "src/dev-core/observability",
-    "src/dev-core/root-cause",
-    "src/dev-core/type-modeling",
-    "src/dev-core/write-test-code",
-    "src/dev-stack/effect",
-    "src/dev-stack/react",
-    "src/dev-stack/rxjs",
-    "src/dev-stack/typescript",
-    "src/skills/file-map",
-    "src/skills/global-skill",
-    "src/skills/persona",
-    "src/skills/pr-slicing",
-    "src/skills/pr-writing",
-    "src/skills/readability-pass",
-    "src/skills/write-agent-doc",
-}
 
 DESCRIPTION_MAX = 1024  # Agent Skills 스펙의 description 상한
 MAX_PRINCIPLES = 7
@@ -116,39 +89,6 @@ def check_index(skills):
                 report(index, f"목차가 없는 스킬 '{name}' 을 가리킴")
 
 
-def check_file_maps():
-    checker = REPO / "src" / "skills" / "file-map" / "scripts" / "check-file-map.py"
-    for skill_root in SKILL_DIRS:
-        for skill_dir in sorted(path for path in skill_root.iterdir() if path.is_dir()):
-            relative = skill_dir.relative_to(REPO).as_posix()
-            readme = skill_dir / "README.md"
-            if not readme.is_file():
-                if relative not in LEGACY_SKILLS_WITHOUT_FILE_MAP:
-                    report(skill_dir, "README.md 파일 지도 없음")
-                continue
-            if "## 파일 지도" not in readme.read_text():
-                if relative not in LEGACY_SKILLS_WITHOUT_FILE_MAP:
-                    report(readme, "'## 파일 지도' 절 없음")
-                continue
-            result = subprocess.run(
-                [sys.executable, str(checker), str(readme.parent)],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            if result.returncode != 0:
-                report(readme, (result.stdout or result.stderr).strip())
-    # 스킬 밖에서 지도를 갖춘 디렉토리
-    for directory in MAPPED_DIRS:
-        result = subprocess.run(
-            [sys.executable, str(checker), str(directory)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if result.returncode != 0:
-            report(directory / "README.md", (result.stdout or result.stderr).strip())
-
 
 def main():
     skills = {}
@@ -190,7 +130,6 @@ def main():
             check_stack_links(f, text, {n for n, p in skills.items() if p.is_relative_to(DEV_CORE)})
 
     check_index(skills)
-    check_file_maps()
 
     for p in problems:
         print(p)

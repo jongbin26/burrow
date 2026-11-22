@@ -195,16 +195,6 @@
       ]
     },
     {
-      "id": "file-map-new-package",
-      "prompt": "편집기 코어를 별도 패키지로 새로 만들 거야. 코드 쓰기 전에 디렉토리 안 파일 구조부터 잡아줘.",
-      "expect": [
-        "file-map"
-      ],
-      "ok": [
-        "module-boundaries"
-      ]
-    },
-    {
       "id": "readability-pass-done",
       "prompt": "기능 구현 다 끝났고 테스트·타입·린트 전부 통과했어. 보고하기 전에 마무리 점검해줘.",
       "expect": [
@@ -301,8 +291,7 @@
       ],
       "ok": [
         "module-boundaries",
-        "react",
-        "file-map"
+        "react"
       ]
     },
     {
@@ -355,8 +344,7 @@
       ],
       "ok": [
         "module-boundaries",
-        "react",
-        "file-map"
+        "react"
       ]
     },
     {
