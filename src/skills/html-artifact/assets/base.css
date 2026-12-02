@@ -1,0 +1,44 @@
+/* 덱·아티클 공통: 색·글꼴·움직임 토큰, 코드 하이라이트 색 */
+:root {
+  --bg: #080808;
+  --fg: #f3f3f1;
+  --mute: #9b9b97;
+  --faint: #7d7d79;
+  --body: #cfcfcb;
+  --line: rgba(255, 255, 255, 0.13);
+  --line-strong: rgba(255, 255, 255, 0.42);
+  --panel: #121212;
+  --code-bg: #0d0d0e;
+  --lit: rgba(255, 255, 255, 0.06);
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: var(--sans);
+  font-feature-settings: "ss06";
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+::selection { background: var(--fg); color: var(--bg); }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+code, .code { font-family: var(--mono); }
+img { max-width: 100%; }
+
+/* Atom One Dark 토큰을 검정 바탕에 맞춤 */
+.token.comment { color: #7f848e; font-style: italic; }
+.token.keyword { color: #c678dd; }
+.token.function, .token.method { color: #61afef; }
+.token.string, .token.attr-value, .token.template-string { color: #98c379; }
+.token.number, .token.boolean, .token.null { color: #d19a66; }
+.token.class-name, .token.builtin { color: #e5c07b; }
+.token.tag, .token.property, .token.property-access { color: #e06c75; }
+.token.attr-name { color: #d19a66; }
+.token.operator, .token.arrow { color: #56b6c2; }
+.token.punctuation, .token.spread, .token.tag .token.punctuation, .token.attr-value .token.punctuation { color: #abb2bf; }
+.token.parameter { color: #e5c07b; }

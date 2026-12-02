@@ -403,6 +403,26 @@
       "expect": [
         "pr-writing"
       ]
+    },
+    {
+      "id": "html-artifact-deck",
+      "prompt": "다음 주 팀 공유 세션에서 캐시 무효화 버그를 고친 과정을 발표해야 해. 키보드로 넘기는 HTML 슬라이드로 만들어줘. 대본도 같이 넣고.",
+      "expect": [
+        "html-artifact"
+      ],
+      "ok": [
+        "persona"
+      ]
+    },
+    {
+      "id": "html-artifact-article",
+      "prompt": "지난번 발표 덱 내용을 슬랙에 링크로 돌릴 수 있게, 위아래로 스크롤하며 읽는 글 형태의 HTML 페이지로 다시 정리해줘.",
+      "expect": [
+        "html-artifact"
+      ],
+      "ok": [
+        "persona"
+      ]
     }
   ]
 }

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* @include base.css */
+/* @include article.css */
+</style>
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<article class="article">
+  <p class="eyebrow">분류 · 날짜</p>
+  <h1>{{title}}</h1>
+  <p class="dek">이 글이 무엇을 말하는지 한두 문장. 제목을 반복하지 않는다.</p>
+  <p class="meta">작성자 · 읽는 데 약 N분</p>
+
+  <h2 class="r">소제목은 주장으로 쓴다</h2>
+  <p class="r">본문 문단. 한 문단에 생각 하나. <strong>강조</strong>는 문단당 한 번 이하, <code>identifier</code>는 인라인 코드로.</p>
+
+  <div class="flow wide r">
+    <div class="step"><b>단계 A</b><span>설명 한 줄</span></div>
+    <div class="arrow"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+    <div class="step is-on"><b>단계 B</b><span>이 절이 다루는 곳</span></div>
+    <div class="arrow"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+    <div class="step is-dim"><b>단계 C</b><span>뒤에서 다룸</span></div>
+  </div>
+
+  <div class="code-panel wide r">
+    <div class="code-head"><span>src/example.ts</span><span>ts</span></div>
+    <pre><code class="language-ts">export const example = (input: string) =&gt; input.trim();</code></pre>
+  </div>
+
+  <!-- 그림이 준비되면 .ph 를 아래 figure 로 교체
+  <figure class="figure wide r">
+    <img src="assets/그림.png" alt="그림이 보여 주는 구조를 한 문장으로">
+    <figcaption><b>그림 1</b>캡션은 그림에서 읽어야 할 것 하나를 짚는다.</figcaption>
+  </figure>
+  -->
+  <div class="ph wide r">구조도 자리</div>
+
+  <ul class="bullets r">
+    <li>목록 항목</li>
+    <li>목록 항목</li>
+  </ul>
+
+  <div class="pull r">
+    <p>앞 문장은 물러난 색으로.</p>
+    <p class="strong">남길 한 문장만 밝게.</p>
+  </div>
+</article>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-tsx.min.js"></script>
+<script>
+(() => {
+  window.Prism?.highlightAll();
+  const progress = document.getElementById('progress');
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.setProperty('--p', max > 0 ? scrollY / max : 1);
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  if (!('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.r').forEach((el) => io.observe(el));
+})();
+</script>
+</body>
+</html>

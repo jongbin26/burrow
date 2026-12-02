@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* @include base.css */
+/* @include deck.css */
+</style>
+</head>
+<body>
+<div class="viewport">
+<main class="stage" id="stage">
+
+<!-- 1 표지 -->
+<section class="slide center">
+  <h1 class="display r" style="--i:0">{{title}}</h1>
+  <p class="lead r" style="--i:2; margin-top:56px">부제 또는 날짜</p>
+  <div class="notes">
+    <h2>대본</h2>
+    <ul><li>여는 말</li></ul>
+  </div>
+</section>
+
+<!-- 2 제목 + 흐름 -->
+<section class="slide">
+  <h2 class="title head r" style="--i:0">한 장에 주장 하나</h2>
+  <div class="flow r" style="--i:1">
+    <div class="step"><b>단계 A</b><span>설명 한 줄</span></div>
+    <div class="arrow"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 8h38M31 1l7 7-7 7"/></svg></div>
+    <div class="step is-on"><b>단계 B</b><span>지금 이야기하는 곳</span></div>
+    <div class="arrow"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 8h38M31 1l7 7-7 7"/></svg></div>
+    <div class="step is-dim"><b>단계 C</b><span>아직 아님</span></div>
+  </div>
+  <ul class="bullets" style="margin-top:72px">
+    <li class="frag">다음을 누르면 하나씩 나타나는 항목</li>
+    <li class="frag">두 번째 항목</li>
+  </ul>
+  <div class="notes"><h2>대본</h2><ul><li>말할 내용</li></ul></div>
+</section>
+
+<!-- 3 코드 -->
+<section class="slide">
+  <h2 class="title head r" style="--i:0">코드는 패널에 파일 경로와 함께</h2>
+  <div class="code-stack r" style="--i:1">
+    <div class="code-panel">
+      <div class="code-head"><span>src/example.ts</span><span>ts</span></div>
+      <pre><code class="language-ts">export const example = (input: string) =&gt; input.trim();</code></pre>
+    </div>
+  </div>
+  <div class="notes"><h2>대본</h2><ul><li>말할 내용</li></ul></div>
+</section>
+
+<!-- 4 맺음 -->
+<section class="slide center">
+  <div class="lines">
+    <p class="r" style="--i:0">앞 문장은 물러난 색으로.</p>
+    <p class="strong r" style="--i:2; margin-top:48px">남길 한 문장만 밝게.</p>
+  </div>
+  <div class="notes"><h2>대본</h2><ul><li>맺는 말</li></ul></div>
+</section>
+
+<footer class="chrome" id="chrome">
+  <span>{{title}}</span>
+  <span class="count" id="count"></span>
+</footer>
+<div class="progress" id="progress"></div>
+</main>
+</div>
+
+<aside class="notes-panel" id="notes" aria-live="polite"></aside>
+<div class="hint" id="hint"><kbd>←</kbd><kbd>→</kbd> 이동 · <kbd>N</kbd> 대본 · <kbd>P</kbd> 발표자 모드 · <kbd>F</kbd> 전체화면</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js" data-manual></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-tsx.min.js"></script>
+<script>
+/* @include deck.js */
+</script>
+</body>
+</html>
