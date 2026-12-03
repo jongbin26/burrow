@@ -1,9 +1,10 @@
-"""편집 대상에 맞는 스킬을 열라는 문맥을 고른다. 세션당 스킬 하나에 한 번만 주입한다."""
+"""편집 대상·요청 문장에 맞는 스킬을 열라는 문맥을 고른다. 세션당 스킬 하나에 한 번만 주입한다."""
 from __future__ import annotations
 
 import os
 import re
 
+from branch import is_fix_branch
 from paths import is_contract, is_source, is_test
 from state import Session
 
@@ -21,13 +22,18 @@ _WHY = {
     "react": "상태 위치·리렌더 범위·useEffect 무게를 본다",
     "effect": "실행 경계·에러 채널·Layer 주입을 본다",
     "rxjs": "구독 해제 책임·고차 연산자의 동시성 정책을 본다",
+    "root-cause": "버그 수정 브랜치다. 수정안이 원인을 없애는지, 회귀인지 판정한다",
 }
 
 _EFFECT = re.compile(r"""from\s+['"]effect(/[^'"]*)?['"]""")
 _RXJS = re.compile(r"""from\s+['"]rxjs(/[^'"]*)?['"]""")
 
 
-def _candidates_before(path: str, written: str, scratchpad: str) -> list[str]:
+def _seen(session: Session, skill: str) -> bool:
+    return session.has("skill", skill) or session.has("nudge", skill)
+
+
+def _candidates_before(session: Session, path: str, written: str, scratchpad: str) -> list[str]:
     skills = []
     if is_contract(path):
         skills += ["type-modeling", "change-scope", "design-fidelity"]
@@ -45,6 +51,8 @@ def _candidates_before(path: str, written: str, scratchpad: str) -> list[str]:
         skills.append("effect")
     if _RXJS.search(written):
         skills.append("rxjs")
+    if not _seen(session, "root-cause") and is_fix_branch(path):
+        skills.append("root-cause")
     return skills
 
 
@@ -57,7 +65,7 @@ def _line_count(path: str) -> int:
 
 
 def _render(session: Session, skills: list[str], path: str) -> str | None:
-    fresh = [s for s in dict.fromkeys(skills) if not session.has("skill", s) and not session.has("nudge", s)]
+    fresh = [s for s in dict.fromkeys(skills) if not _seen(session, s)]
     if not fresh:
         return None
     for s in fresh:
@@ -82,7 +90,7 @@ def before_delegate(session: Session, subagent_type: str) -> str | None:
 
 
 def before_edit(session: Session, path: str, written: str, scratchpad: str = "") -> str | None:
-    return _render(session, _candidates_before(path, written, scratchpad), path)
+    return _render(session, _candidates_before(session, path, written, scratchpad), path)
 
 
 def after_edit(session: Session, path: str, scratchpad: str = "") -> str | None:
@@ -94,3 +102,15 @@ def after_edit(session: Session, path: str, scratchpad: str = "") -> str | None:
     if session.has("skill", "cohesion"):
         return f"[burrow] {os.path.basename(path)} 가 {LINE_LIMIT}줄을 넘었다. cohesion 판정 질문으로 다시 가른다."
     return _render(session, ["cohesion"], path)
+
+
+_BUG_WORDS = re.compile(r"버그|원인|에러|오류|장애|회귀|재현|\b(bug|regression|crash)\b", re.I)
+
+
+def on_prompt(session: Session, prompt: str) -> str | None:
+    """버그 이야기가 나오면 고치기 전에 root-cause 를 열라고 세션당 한 번 알린다"""
+    if _seen(session, "root-cause") or not _BUG_WORDS.search(prompt or ""):
+        return None
+    session.add("nudge", "root-cause")
+    return ("[burrow] 버그를 다루는 요청이다. 고치기 전에 Skill(skill: \"root-cause\") 를 열고 "
+            "'이전엔 왜 안 났나'로 가설을 반증한다.")

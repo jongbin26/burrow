@@ -83,9 +83,11 @@ def _dispatch(data: dict) -> dict | None:
     if event == "SubagentStop" and data.get("agent_type"):
         session.add("agent", data["agent_type"])
     elif event == "UserPromptSubmit":
-        m = _SLASH.match(data.get("prompt") or "")
+        prompt = data.get("prompt") or ""
+        m = _SLASH.match(prompt)
         if m:
             session.add("skill", _skill_name(m.group(1)))
+        return _context("UserPromptSubmit", nudges.on_prompt(session, prompt))
     return None
 
 

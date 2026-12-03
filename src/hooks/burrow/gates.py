@@ -7,6 +7,7 @@ from state import Session
 REVIEWER = "burrow-reviewer"
 
 _HOW = {
+    "dev-index": "Skill(skill: \"dev-index\") — 이번 변경이 한 행동(가르기·새 타입·경계 이동·버그 수정)마다 짚힌 스킬 본문을 열어 diff에 판정",
     "readability-pass": "Skill(skill: \"readability-pass\") — 이번에 건드린 파일마다 책임 한 문장·바뀌는 이유를 판정",
     "pr-slicing": "Skill(skill: \"pr-slicing\") — 이 조각이 PR 문턱을 넘는지, 스택·병렬 중 무엇인지 판정",
     "pr-writing": "Skill(skill: \"pr-writing\") — 원인·하지 않은 선택·확인 못 한 것을 본문에 남기는지 판정",
@@ -17,6 +18,8 @@ _HOW = {
 def _missing_for(session: Session, action: str) -> list[str]:
     fresh = session.done_since_last_edit
     missing = []
+    if action in (COMMIT, PR_CREATE) and not session.has("skill", "dev-index"):
+        missing.append("dev-index")
     if action in (COMMIT, PR_CREATE) and not fresh("skill", "readability-pass"):
         missing.append("readability-pass")
     if action == PR_CREATE and not session.has("skill", "pr-slicing"):

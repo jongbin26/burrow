@@ -68,6 +68,7 @@ class HookTest(unittest.TestCase):
         return out and out["hookSpecificOutput"]["permissionDecision"] == "deny"
 
     def test_commit_blocked_until_readability_pass_after_last_edit(self):
+        self.skill("dev-index")
         self.edit()
         out = self.bash("git commit -m x")
         self.assertTrue(self.denied(out))
@@ -77,9 +78,19 @@ class HookTest(unittest.TestCase):
         self.edit()
         self.assertTrue(self.denied(self.bash("git commit -m x")))
 
+    def test_commit_needs_dev_index_once_per_session(self):
+        self.skill("readability-pass")
+        out = self.bash("git commit -m x")
+        self.assertIn('Skill(skill: "dev-index")', out["hookSpecificOutput"]["permissionDecisionReason"])
+        self.skill("dev-index")
+        self.assertIsNone(self.bash("git commit -m x"))
+        self.edit()
+        self.skill("readability-pass")
+        self.assertIsNone(self.bash("git commit -m x"))
+
     def test_pr_create_needs_all_and_reviewer_after_edit(self):
         self.edit()
-        for s in ["readability-pass", "pr-slicing", "pr-writing"]:
+        for s in ["dev-index", "readability-pass", "pr-slicing", "pr-writing"]:
             self.skill(s)
         reason = self.bash("gh pr create")["hookSpecificOutput"]["permissionDecisionReason"]
         self.assertIn("burrow-reviewer", reason)
@@ -92,6 +103,7 @@ class HookTest(unittest.TestCase):
         self.assertIsNone(self.bash("git commit -m x", BURROW_GATES="off"))
 
     def test_slash_command_counts_as_skill(self):
+        self.skill("dev-index")
         self.edit()
         self.run_hook({"hook_event_name": "UserPromptSubmit", "prompt": "/readability-pass 해줘"})
         self.assertIsNone(self.bash("git commit -m x"))
@@ -111,6 +123,7 @@ class HookTest(unittest.TestCase):
         self.assertIsNone(self.run_hook({"hook_event_name": "Stop"}))
 
     def test_scratch_edits_do_not_count(self):
+        self.skill("dev-index")
         self.skill("readability-pass")
         self.run_hook({"hook_event_name": "PostToolUse", "tool_name": "Write",
                        "tool_input": {"file_path": "/private/tmp/x/scratchpad/a.py", "content": ""}})
@@ -134,6 +147,33 @@ class HookTest(unittest.TestCase):
         out = self.run_hook({"hook_event_name": "PreToolUse", "tool_name": "Edit",
                              "tool_input": {"file_path": str(self.src / "a.test.ts"), "new_string": ""}})
         self.assertIn('"write-test-code"', out["hookSpecificOutput"]["additionalContext"])
+
+    def prompt(self, text):
+        return self.run_hook({"hook_event_name": "UserPromptSubmit", "prompt": text})
+
+    def test_bug_prompt_nudges_root_cause_once(self):
+        self.assertIsNone(self.prompt("버튼 색 바꿔줘"))
+        self.assertIn('"root-cause"', self.prompt("저장이 안 되는 버그 고쳐줘")["hookSpecificOutput"]["additionalContext"])
+        self.assertIsNone(self.prompt("이것도 에러 나"))
+
+    def test_bug_prompt_skips_when_root_cause_already_open(self):
+        self.skill("root-cause")
+        self.assertIsNone(self.prompt("crash 원인 찾아줘"))
+
+    def git_repo(self, branch):
+        repo = Path(self.tmp.name) / branch.replace("/", "_")
+        repo.mkdir()
+        subprocess.run(["git", "init", "-q", "-b", branch, str(repo)], check=True)
+        return repo
+
+    def pre_edit(self, path):
+        out = self.run_hook({"hook_event_name": "PreToolUse", "tool_name": "Edit",
+                             "tool_input": {"file_path": str(path), "new_string": ""}})
+        return out["hookSpecificOutput"]["additionalContext"] if out else ""
+
+    def test_edit_on_fix_branch_nudges_root_cause(self):
+        self.assertNotIn('"root-cause"', self.pre_edit(self.git_repo("feature/x") / "a.py"))
+        self.assertIn('"root-cause"', self.pre_edit(self.git_repo("bugfix/y") / "b.py"))
 
     def test_cohesion_nudge_when_file_crosses_limit_once(self):
         self.assertIsNone(self.edit(lines=150))
