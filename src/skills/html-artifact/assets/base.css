@@ -26,7 +26,8 @@ html, body {
   word-break: keep-all;
 }
 ::selection { background: var(--fg); color: var(--bg); }
-h1, h2, h3, p, ul, ol, figure { margin: 0; }
+/* :where 로 낮춰 article.css 의 본문 간격 규칙이 이기게 함 */
+:where(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
 code, .code { font-family: var(--mono); }
 img { max-width: 100%; }
 

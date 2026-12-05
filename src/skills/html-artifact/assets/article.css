@@ -39,7 +39,7 @@ body { font-size: 18px; line-height: 1.8; letter-spacing: -0.01em; }
 .pull p.strong { color: var(--fg); }
 
 /* 흐름도: 좁은 화면에서는 세로로 */
-.flow { margin-top: 40px; display: flex; align-items: stretch; gap: 12px; }
+.flow { margin-top: 40px; margin-bottom: 40px; display: flex; align-items: stretch; gap: 12px; }
 .step { flex: 1; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, 0.02); display: flex; flex-direction: column; gap: 4px; }
 .step b { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
 .step span { font-size: 14px; line-height: 1.5; color: var(--mute); }
@@ -53,7 +53,7 @@ body { font-size: 18px; line-height: 1.8; letter-spacing: -0.01em; }
 }
 
 /* 코드 패널: 잘리지 않고 가로 스크롤 */
-.code-panel { margin-top: 32px; border: 1px solid var(--line); border-radius: 14px; background: var(--code-bg); overflow: hidden; }
+.code-panel { margin-top: 32px; margin-bottom: 32px; border: 1px solid var(--line); border-radius: 14px; background: var(--code-bg); overflow: hidden; }
 .code-head { display: flex; justify-content: space-between; gap: 16px; padding: 10px 20px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: var(--mute); }
 .code-head span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .code-head span:last-child { color: var(--faint); text-transform: uppercase; letter-spacing: 0.12em; font-size: 11px; }
