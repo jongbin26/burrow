@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300">
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;fill:#1f2328}
+.t{font-weight:600}.m{fill:#59636e;font-size:12px}
+.box{fill:#f6f8fa;stroke:#d1d9e0;stroke-width:1.2}
+.ok{fill:#dafbe1;stroke:#1a7f37}.no{fill:#fff1e5;stroke:#bc4c00}.skip{fill:#f6f8fa;stroke:#8c959f;stroke-dasharray:4 3}
+.line{stroke:#8c959f;stroke-width:1.4;fill:none}
+@media (prefers-color-scheme:dark){text{fill:#e6edf3}.m{fill:#9198a1}.box{fill:#151b23;stroke:#3d444d}.ok{fill:#12261e;stroke:#3fb950}.no{fill:#2b1a0e;stroke:#db6d28}.skip{fill:#151b23;stroke:#656c76}.line{stroke:#656c76}}
+</style>
+<style>
+@keyframes k0{0%,20%{transform:translate(0,0)}45%,85%{transform:translate(400px,144px)}100%{transform:translate(0,0)}}
+.c0{animation:k0 7s infinite ease-in-out}
+@keyframes k1{0%,20%{transform:translate(0,0)}45%,85%{transform:translate(400px,0px)}100%{transform:translate(0,0)}}
+.c1{animation:k1 7s infinite ease-in-out}
+@keyframes k2{0%,20%{transform:translate(0,0)}45%,85%{transform:translate(400px,-96px)}100%{transform:translate(0,0)}}
+.c2{animation:k2 7s infinite ease-in-out}
+@keyframes k3{0%,20%{transform:translate(0,0)}45%,85%{transform:translate(400px,-48px)}100%{transform:translate(0,0)}}
+.c3{animation:k3 7s infinite ease-in-out}
+@media (prefers-reduced-motion:reduce){g{animation:none!important}}
+</style>
+<text x="20" y="24" class="t">등록 순서와 상관없이 범위 순서로 지침을 쌓는다</text>
+<text x="20" y="52" class="m">앱이 꽂은 순서</text><text x="420" y="52" class="m">에이전트가 받는 지침 (한 번 정렬된 뒤)</text>
+<g class="c0"><rect class="box" x="20" y="64" width="300" height="40" rx="8"/><text x="36" y="89"><tspan class="t">app</tspan><tspan class="m" dx="10">팀 컨벤션</tspan></text></g>
+<g class="c1"><rect class="box" x="20" y="112" width="300" height="40" rx="8"/><text x="36" y="137"><tspan class="t">feature</tspan><tspan class="m" dx="10">코드 채널 진행 방식</tspan></text></g>
+<g class="c2"><rect class="box" x="20" y="160" width="300" height="40" rx="8"/><text x="36" y="185"><tspan class="t">core</tspan><tspan class="m" dx="10">안전 정책</tspan></text></g>
+<g class="c3"><rect class="box" x="20" y="208" width="300" height="40" rx="8"/><text x="36" y="233"><tspan class="t">feature</tspan><tspan class="m" dx="10">PR 올리는 도구 쓰는 법</tspan></text></g>
+<text x="20" y="284" class="m">core → platform → feature → app → project. 같은 범위 안에서는 등록 순서. 도구 판정은 하나라도 거부하면 거부</text>
+</svg>

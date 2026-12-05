@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="220" viewBox="0 0 760 220">
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;fill:#1f2328}
+.t{font-weight:600}.m{fill:#59636e;font-size:12px}
+.box{fill:#f6f8fa;stroke:#d1d9e0;stroke-width:1.2}
+.ok{fill:#dafbe1;stroke:#1a7f37}.no{fill:#fff1e5;stroke:#bc4c00}.skip{fill:#f6f8fa;stroke:#8c959f;stroke-dasharray:4 3}
+.line{stroke:#8c959f;stroke-width:1.4;fill:none}
+@media (prefers-color-scheme:dark){text{fill:#e6edf3}.m{fill:#9198a1}.box{fill:#151b23;stroke:#3d444d}.ok{fill:#12261e;stroke:#3fb950}.no{fill:#2b1a0e;stroke:#db6d28}.skip{fill:#151b23;stroke:#656c76}.line{stroke:#656c76}}
+</style>
+<style>
+.step{animation:lit 8s infinite;opacity:.35}
+.s1{animation-delay:0s}.s2{animation-delay:1.5s}.s3{animation-delay:3s}.s4{animation-delay:4.5s}
+@keyframes lit{0%{opacity:.35}4%{opacity:1}50%{opacity:1}58%{opacity:.35}100%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.step{animation:none;opacity:1}}
+</style>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#8c959f"/></marker></defs>
+<text x="20" y="24" class="t">턴 도중 서버가 내려가도 메시지를 잃지 않는다</text>
+<g class="step s1"><rect class="box" x="20" y="50" width="160" height="70" rx="8"/><text x="100" y="78" text-anchor="middle" class="t">턴 실행 중</text><text x="100" y="98" text-anchor="middle" class="m">job·대화 running</text></g>
+<g class="step s2"><rect class="box no" x="205" y="50" width="160" height="70" rx="8"/><text x="285" y="78" text-anchor="middle" class="t">서버 종료</text><text x="285" y="98" text-anchor="middle" class="m">중단된 턴은 기록 안 함</text></g>
+<g class="step s3"><rect class="box" x="390" y="50" width="160" height="70" rx="8"/><text x="470" y="78" text-anchor="middle" class="t">재시작 복구</text><text x="470" y="98" text-anchor="middle" class="m">running → queued·idle</text></g>
+<g class="step s4"><rect class="box ok" x="575" y="50" width="160" height="70" rx="8"/><text x="655" y="78" text-anchor="middle" class="t">다시 실행</text><text x="655" y="98" text-anchor="middle" class="m">저장된 세션으로 재개</text></g>
+<path class="line" d="M180 85H203" marker-end="url(#a)"/><path class="line" d="M365 85H388" marker-end="url(#a)"/><path class="line" d="M550 85H573" marker-end="url(#a)"/>
+<text x="20" y="160" class="m">멈춤 명령은 이와 달리 중단 뒤 job을 취소로 직접 정리한다.</text>
+<text x="20" y="182" class="m">결과·job 상태·대화 상태·답 전송은 한 트랜잭션이라 절반만 남는 경우가 없다.</text>
+</svg>
