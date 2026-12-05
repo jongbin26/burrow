@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="270" viewBox="0 0 760 270">
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;fill:#1f2328}
+.t{font-weight:600}.m{fill:#59636e;font-size:12px}
+.box{fill:#f6f8fa;stroke:#d1d9e0;stroke-width:1.2}
+.ok{fill:#dafbe1;stroke:#1a7f37}.no{fill:#fff1e5;stroke:#bc4c00}.skip{fill:#f6f8fa;stroke:#8c959f;stroke-dasharray:4 3}
+.line{stroke:#8c959f;stroke-width:1.4;fill:none}
+@media (prefers-color-scheme:dark){text{fill:#e6edf3}.m{fill:#9198a1}.box{fill:#151b23;stroke:#3d444d}.ok{fill:#12261e;stroke:#3fb950}.no{fill:#2b1a0e;stroke:#db6d28}.skip{fill:#151b23;stroke:#656c76}.line{stroke:#656c76}}
+</style>
+<style>
+.now{stroke:#0969da;stroke-width:2;animation:sweep 8s linear infinite}
+@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(560px)}}
+.wait{fill:none;stroke:#8c959f;stroke-dasharray:5 4;stroke-width:1.4}
+.sent{fill:#dafbe1;stroke:#1a7f37}.busy{fill:#fff1e5;stroke:#bc4c00}
+@media (prefers-color-scheme:dark){.now{stroke:#4493f8}.sent{fill:#12261e;stroke:#3fb950}.busy{fill:#2b1a0e;stroke:#db6d28}.wait{stroke:#656c76}}
+@media (prefers-reduced-motion:reduce){.now{animation:none}}
+</style>
+<text x="20" y="24" class="t">스레드 안에서는 순서를 지키고, 다른 스레드는 막지 않는다</text>
+<text x="20" y="80" class="t">스레드 A</text>
+<text x="20" y="160" class="t">스레드 B</text>
+<rect class="box busy" x="160" y="62" width="90" height="28" rx="6"/><text x="172" y="81">a1 바쁨</text>
+<rect class="wait" x="250" y="62" width="200" height="28" rx="6"/><text x="262" y="81" class="m">재시도 대기 (1초 → 2초 → … 최대 1분)</text>
+<rect class="box sent" x="452" y="62" width="90" height="28" rx="6"/><text x="464" y="81">a1 보냄</text>
+<rect class="wait" x="180" y="96" width="362" height="24" rx="6"/><text x="192" y="113" class="m">a2는 a1이 끝날 때까지 기다림</text>
+<rect class="box sent" x="544" y="96" width="90" height="24" rx="6"/><text x="556" y="113">a2 보냄</text>
+<rect class="box sent" x="200" y="142" width="90" height="28" rx="6"/><text x="212" y="161">b1 보냄</text>
+<rect class="box sent" x="300" y="142" width="90" height="28" rx="6"/><text x="312" y="161">b2 보냄</text>
+<path class="line" d="M150 200H730"/><text x="150" y="218" class="m">시간 →</text>
+<text x="20" y="250" class="m">5번 시도해도 바쁘거나 플랫폼이 거절하면 그 메시지는 실패로 끝내고 다음 메시지로 넘어간다</text>
+<line class="now" x1="160" y1="44" x2="160" y2="200"/>
+</svg>
