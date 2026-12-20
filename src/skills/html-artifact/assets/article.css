@@ -25,7 +25,7 @@ body { font-size: 18px; line-height: 1.8; letter-spacing: -0.01em; }
 .article strong { color: var(--fg); font-weight: 600; }
 .article a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .article a:hover { text-decoration-color: var(--fg); }
-.article :not(pre) > code { font-size: 0.86em; padding: 2px 6px; border-radius: 5px; background: var(--panel); border: 1px solid var(--line); }
+.article :not(pre) > code { overflow-wrap: anywhere; font-size: 0.86em; padding: 2px 6px; border-radius: 5px; background: var(--panel); border: 1px solid var(--line); }
 
 .article ul.bullets { list-style: none; padding: 0; }
 .bullets li { position: relative; padding-left: 26px; }
@@ -57,7 +57,17 @@ body { font-size: 18px; line-height: 1.8; letter-spacing: -0.01em; }
 .code-head { display: flex; justify-content: space-between; gap: 16px; padding: 10px 20px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 13px; color: var(--mute); }
 .code-head span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .code-head span:last-child { color: var(--faint); text-transform: uppercase; letter-spacing: 0.12em; font-size: 11px; }
-.code-panel pre { margin: 0; padding: 18px 20px 22px; overflow-x: auto; font-family: var(--mono); font-size: 14px; line-height: 1.65; color: #abb2bf; font-variant-ligatures: none; tab-size: 2; }
+.code-panel pre { --pre-pad-x: 20px; margin: 0; padding: 18px 20px 22px; overflow-x: auto; font-family: var(--mono); font-size: 14px; line-height: 1.65; color: #abb2bf; font-variant-ligatures: none; tab-size: 2; }
+
+/* 비교표: 좁은 화면에서는 가로 스크롤 */
+.tbl { margin-top: 48px; margin-bottom: 48px; overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.tbl table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; line-height: 1.65; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.tbl tr:last-child > * { border-bottom: 0; }
+.tbl thead th { font-size: 13px; font-weight: 600; color: var(--mute); background: var(--panel); }
+.tbl tbody th { font-weight: 600; color: var(--fg); white-space: nowrap; }
+.tbl td { color: var(--body); }
+.tbl td.is-on { color: var(--fg); background: var(--lit); }
 
 /* 그림·캡처 */
 .figure { margin-top: 48px; margin-bottom: 48px; }

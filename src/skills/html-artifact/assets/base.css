@@ -43,3 +43,11 @@ img { max-width: 100%; }
 .token.operator, .token.arrow { color: #56b6c2; }
 .token.punctuation, .token.spread, .token.tag .token.punctuation, .token.attr-value .token.punctuation { color: #abb2bf; }
 .token.parameter { color: #e5c07b; }
+
+/* diff: 줄 배경과 부호 색으로 더하기·빼기, 줄 안은 언어 하이라이트 */
+pre > code.diff-highlight { display: inline-block; min-width: 100%; }
+.token.inserted-sign, .token.deleted-sign { display: block; margin-inline: calc(-1 * var(--pre-pad-x, 20px)); padding-inline: var(--pre-pad-x, 20px); }
+.token.inserted-sign { background: rgba(152, 195, 121, 0.13); }
+.token.deleted-sign { background: rgba(224, 108, 117, 0.13); }
+.token.inserted-sign > .token.prefix { color: #98c379; }
+.token.deleted-sign > .token.prefix { color: #e06c75; }

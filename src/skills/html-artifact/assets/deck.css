@@ -82,7 +82,7 @@ html, body { height: 100%; overflow: hidden; }
 }
 .code-head span:last-child { color: var(--faint); text-transform: uppercase; letter-spacing: 0.12em; font-size: 13px; }
 .code-panel pre {
-  margin: 0; padding: 26px 28px 30px; overflow: hidden;
+  --pre-pad-x: 28px; margin: 0; padding: 26px 28px 30px; overflow: hidden;
   font-family: var(--mono); font-size: 20px; line-height: 1.62; color: #abb2bf;
   font-variant-ligatures: none; tab-size: 2; white-space: pre;
 }
