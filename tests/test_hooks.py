@@ -98,6 +98,18 @@ class HookTest(unittest.TestCase):
         self.run_hook({"hook_event_name": "SubagentStop", "agent_type": "burrow-reviewer"})
         self.assertIsNone(self.bash("gh pr create"))
 
+    def test_reviewer_once_per_pr_not_per_edit(self):
+        for s in ["dev-index", "pr-slicing", "pr-writing"]:
+            self.skill(s)
+        self.edit()
+        self.run_hook({"hook_event_name": "SubagentStop", "agent_type": "burrow-reviewer"})
+        self.edit()
+        self.skill("readability-pass")
+        self.assertIsNone(self.bash("gh pr create"))
+        self.run_hook({"hook_event_name": "PostToolUse", "tool_name": "Bash",
+                       "tool_input": {"command": "gh pr create --title t"}})
+        self.assertIn("burrow-reviewer", self.bash("gh pr create")["hookSpecificOutput"]["permissionDecisionReason"])
+
     def test_gates_off_by_user_env(self):
         self.edit()
         self.assertIsNone(self.bash("git commit -m x", BURROW_GATES="off"))

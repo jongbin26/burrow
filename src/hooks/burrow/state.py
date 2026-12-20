@@ -48,6 +48,9 @@ class Session:
     def has(self, kind: str, name: str) -> bool:
         return self.last(kind, name) >= 0
 
+    def done_since(self, kind: str, name: str, since_kind: str, since_name: str | None = None) -> bool:
+        """기준 사건이 없던 세션이면 한 번이라도 했는지만 본다."""
+        return self.last(kind, name) > self.last(since_kind, since_name)
+
     def done_since_last_edit(self, kind: str, name: str) -> bool:
-        """편집이 없던 세션이면 한 번이라도 했는지만 본다."""
-        return self.last(kind, name) > self.last("edit")
+        return self.done_since(kind, name, "edit")

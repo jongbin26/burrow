@@ -26,7 +26,7 @@ def _missing_for(session: Session, action: str) -> list[str]:
         missing.append("pr-slicing")
     if action in (PR_CREATE, PR_BODY) and not session.has("skill", "pr-writing"):
         missing.append("pr-writing")
-    if action == PR_CREATE and not fresh("agent", REVIEWER):
+    if action == PR_CREATE and not session.done_since("agent", REVIEWER, "command", PR_CREATE):
         missing.append(REVIEWER)
     return missing
 
@@ -34,7 +34,7 @@ def _missing_for(session: Session, action: str) -> list[str]:
 def _message(title: str, missing: list[str]) -> str:
     lines = [f"[burrow] {title}. 아래를 순서대로 실행한 뒤 같은 명령을 다시 실행하라."]
     lines += [f"  {i}. {_HOW[name]}" for i, name in enumerate(missing, 1)]
-    lines.append("소스를 다시 고치면 readability-pass 와 burrow-reviewer 는 다시 필요하다.")
+    lines.append("소스를 다시 고치면 readability-pass 는 다시 필요하다. burrow-reviewer 는 PR마다 한 번이고, 지적 반영은 테스트·타입 검사로 확인한다.")
     lines.append("사용자만 끌 수 있다: 세션을 BURROW_GATES=off 로 띄우는 경우.")
     return "\n".join(lines)
 

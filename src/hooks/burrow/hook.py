@@ -62,7 +62,9 @@ def _pre_tool(session: Session, data: dict) -> dict | None:
 
 def _post_tool(session: Session, data: dict) -> dict | None:
     tool, tool_input = data.get("tool_name"), data.get("tool_input") or {}
-    if tool == "Skill":
+    if tool == "Bash" and commands.PR_CREATE in commands.classify(tool_input.get("command", "")):
+        session.add("command", commands.PR_CREATE)
+    elif tool == "Skill":
         session.add("skill", _skill_name(tool_input.get("skill", "")))
     elif tool in _EDIT_TOOLS:
         path, _ = _edit_target(tool_input)
