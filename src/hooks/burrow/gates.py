@@ -11,7 +11,7 @@ _HOW = {
     "readability-pass": "Skill(skill: \"readability-pass\") — 이번에 건드린 파일마다 책임 한 문장·바뀌는 이유를 판정",
     "pr-slicing": "Skill(skill: \"pr-slicing\") — 이 조각이 PR 문턱을 넘는지, 스택·병렬 중 무엇인지 판정",
     "pr-writing": "Skill(skill: \"pr-writing\") — 원인·하지 않은 선택·확인 못 한 것을 본문에 남기는지 판정",
-    REVIEWER: "git diff <base>...HEAD > <scratchpad>/review.diff 를 만든 뒤 Agent(subagent_type: \"burrow-reviewer\", prompt: \"diff: <그 경로>, 합의·거부한 설계: ...\") — 끝날 때까지 기다린 뒤 지적을 반영",
+    REVIEWER: "git diff <base>...HEAD > <scratchpad>/review.diff 를 만든 뒤 Agent(subagent_type: \"burrow-reviewer\", prompt: \"diff: <그 경로>, 사용자와 합의·거부한 설계(사용자 원문 인용): ..., 작성자가 혼자 정한 결정(이유 없이 한 줄씩): ...\") — 끝날 때까지 기다린 뒤 지적을 반영",
 }
 
 
