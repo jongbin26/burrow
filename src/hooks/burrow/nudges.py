@@ -86,7 +86,7 @@ def before_delegate(session: Session, subagent_type: str) -> str | None:
     session.add("nudge", DELEGATE_NUDGE)
     return ("[burrow] 위임 지시문에 '끝'의 조건이 있는지 보고 보낸다: 합의한 설계와 거부한 대안, "
             "명세(디자인 노트·정책 문서)에서 뽑은 체크리스트, 확인 방법(실행할 테스트, UI면 브라우저 확인). "
-            "없으면 지시문에 더한다. design-fidelity 1")
+            "없으면 지시문에 더한다. design-fidelity 1(최신 합의와 거부한 대안을 함께 고정)")
 
 
 def before_edit(session: Session, path: str, written: str, scratchpad: str = "") -> str | None:

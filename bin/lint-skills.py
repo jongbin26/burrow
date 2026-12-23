@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""스킬 정적 점검. 모델 호출 없이 frontmatter·상호 참조·dev-core 형식을 본다. 문제가 있으면 exit 1."""
+"""스킬 정적 점검. 모델 호출 없이 frontmatter·상호 참조·원칙 번호 참조·dev-core 형식을 본다. 문제가 있으면 exit 1."""
 import os
 import re
 import sys
@@ -16,6 +16,7 @@ MAX_QUESTIONS = 2
 MAX_EXAMPLE_LINES = 3
 # dev-core 는 기술에 묶이지 않음. 기술 이름이 보이면 dev-stack 으로 갈 내용
 TECH_WORDS = re.compile(r"\b(?:React|RxJS|Next\.?js|TypeScript|Effect\.\w+|zod|use[A-Z]\w+|vitest|jest|vi\.\w+)\b")
+PRINCIPLE = re.compile(r"^## (\d+)\. (.+)$", re.M)
 KEBAB = re.compile(r"(?<![/\w-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![/\w-])")  # 경로 조각 제외
 
 problems = []
@@ -69,6 +70,28 @@ def check_stack_links(path, body, core_names):
         unknown = [n for n in names if n not in core_names]
         if not names or unknown:
             report(path, f"'{title}' 원칙 링크가 dev-core 스킬을 가리키지 않음: {link}")
+
+
+def check_refs(skills):
+    """`스킬이름 번호(제목의 구절)` 참조가 가리키는 원칙의 제목과 맞는지 본다."""
+    titles = {name: dict(PRINCIPLE.findall(f.read_text())) for name, f in skills.items()}
+    numbered = sorted((n for n, t in titles.items() if t), key=len, reverse=True)
+    if not numbered:
+        return
+    ref = re.compile(r"(?<![\w-])(%s) (\d+)(?:\(([^()]*)\))?((?:·|, )\d+(?![\w.(]))?" % "|".join(map(re.escape, numbered)))
+    src = REPO / "src"
+    for f in sorted([*src.rglob("*.md"), *src.rglob("*.py")]):
+        for no, line in enumerate(f.read_text().splitlines(), 1):
+            for name, num, phrase, bare in ref.findall(line):
+                title = titles[name].get(num)
+                if title is None:
+                    report(f, f"{no}줄: 없는 원칙 '{name} {num}' 을 참조")
+                elif not phrase:
+                    report(f, f"{no}줄: '{name} {num}' 뒤에 제목의 구절이 없음. '{name} {num}(제목의 구절)' 로 쓴다")
+                elif phrase not in title:
+                    report(f, f"{no}줄: '{name} {num}({phrase})' 의 구절이 제목에 없음: {title}")
+                if bare:
+                    report(f, f"{no}줄: '{name} {num}' 뒤에 번호만 이어 씀 ('{bare}'). 스킬 이름과 구절을 다시 쓴다")
 
 
 INDEX = "dev-index"  # 개발 지식 스킬 목차. 목록이 실제 스킬과 어긋나면 목차가 없는 스킬을 가리키거나 새 스킬을 빠뜨린다
@@ -130,6 +153,7 @@ def main():
             check_stack_links(f, text, {n for n, p in skills.items() if p.is_relative_to(DEV_CORE)})
 
     check_index(skills)
+    check_refs(skills)
 
     for p in problems:
         print(p)
